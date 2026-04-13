@@ -1,0 +1,116 @@
+import json
+import os
+
+# Configuration
+DATA_FILE = "budget_data.json"
+
+def load_data():
+    """Reads data from the JSON file."""
+    if not os.path.exists(DATA_FILE):
+        return []
+    with open(DATA_FILE, "r") as file:
+        return json.load(file)
+
+def save_data(data):
+    """Saves the current list of transactions to the JSON file."""
+    with open(DATA_FILE, "w") as file:
+        json.dump(data, file, indent=4)
+
+def add_transaction(data):
+    """CREATE: Adds a new expense or income."""
+    print("\n--- Add Transaction ---")
+    description = input("Enter description: ")
+    try:
+        amount = float(input("Enter amount (positive for income, negative for expense): "))
+        category = input("Enter category (e.g., Food, Rent, Salary): ")
+        
+        transaction = {
+            "id": len(data) + 1,
+            "description": description,
+            "amount": amount,
+            "category": category
+        }
+        data.append(transaction)
+        save_data(data)
+        print("Successfully added!")
+    except ValueError:
+        print("Invalid input. Amount must be a number.")
+
+def view_transactions(data):
+    """READ: Displays all recorded transactions."""
+    print("\n--- Current Budget Log ---")
+    if not data:
+        print("No transactions found.")
+        return
+    
+    total_balance = 0
+    for t in data:
+        print(f"ID: {t['id']} | {t['category']}: {t['description']} | ${t['amount']:.2f}")
+        total_balance += t['amount']
+    
+    print(f"\nTotal Balance: ${total_balance:.2f}")
+
+def update_transaction(data):
+    """UPDATE: Modifies an existing record."""
+    view_transactions(data)
+    try:
+        target_id = int(input("\nEnter the ID of the transaction to update: "))
+        for t in data:
+            if t['id'] == target_id:
+                t['description'] = input(f"New description ({t['description']}): ") or t['description']
+                new_amt = input(f"New amount ({t['amount']}): ")
+                t['amount'] = float(new_amt) if new_amt else t['amount']
+                save_data(data)
+                print("Transaction updated.")
+                return
+        print("ID not found.")
+    except ValueError:
+        print("Invalid input.")
+
+def delete_transaction(data):
+    """DELETE: Removes a record."""
+    view_transactions(data)
+    try:
+        target_id = int(input("\nEnter the ID of the transaction to delete: "))
+        for i, t in enumerate(data):
+            if t['id'] == target_id:
+                data.pop(i)
+                save_data(data)
+                print("Transaction deleted.")
+                return
+        print("ID not found.")
+    except ValueError:
+        print("Invalid input.")
+
+def main():
+    """Main loop handling user inputs and menu logic."""
+    data = load_data()
+    
+    while True:
+        print("\n=== Personal Budget Monitor ===")
+        print("1. View Transactions (Read)")
+        print("2. Add Transaction (Create)")
+        print("3. Update Transaction (Update)")
+        print("4. Delete Transaction (Delete)")
+        print("5. Exit")
+        
+        choice = input("Select an option (1-5): ")
+
+        # SWITCH CASE implementation (Python 3.10+)
+        match choice:
+            case "1":
+                view_transactions(data)
+            case "2":
+                add_transaction(data)
+            case "3":
+                update_transaction(data)
+            case "4":
+                delete_transaction(data)
+            case "5":
+                print("Exiting. Goodbye!")
+                break
+            case _:
+                print("Invalid selection. Please use 1-5.")
+
+if __name__ == "__main__":
+    main()
